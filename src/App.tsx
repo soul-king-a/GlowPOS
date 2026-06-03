@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 import { useEffect } from "react";
 import { initializeStore } from "@/lib/storage";
 import { useAuthStore } from "@/stores/authStore";
+import { useThemeStore } from "@/stores/themeStore";
 import AppLayout from "@/components/layout/AppLayout";
 import LoginPage from "@/pages/LoginPage";
 import DashboardPage from "@/pages/DashboardPage";
@@ -20,9 +21,18 @@ function ProtectedRoute({ children, adminOnly = false }: { children: React.React
 }
 
 function App() {
+  const { applyTheme, mode } = useThemeStore();
+
   useEffect(() => {
     initializeStore();
   }, []);
+
+  // Re-evaluate auto theme every minute
+  useEffect(() => {
+    if (mode !== "auto") return;
+    const interval = setInterval(() => applyTheme(), 60_000);
+    return () => clearInterval(interval);
+  }, [mode, applyTheme]);
 
   return (
     <BrowserRouter>

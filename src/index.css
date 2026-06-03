@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* ── Dark theme (default) ── */
+  :root,
+  .dark {
     --background: 222 47% 6%;
     --foreground: 210 40% 96%;
 
@@ -31,6 +33,39 @@
     --border: 222 30% 18%;
     --input: 222 30% 18%;
     --ring: 345 87% 60%;
+
+    --radius: 0.75rem;
+  }
+
+  /* ── Light theme ── */
+  .light {
+    --background: 0 0% 97%;
+    --foreground: 222 40% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 40% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 40% 12%;
+
+    --primary: 345 87% 52%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 93%;
+    --secondary-foreground: 222 40% 12%;
+
+    --muted: 220 14% 93%;
+    --muted-foreground: 220 10% 46%;
+
+    --accent: 220 14% 90%;
+    --accent-foreground: 222 40% 12%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 14% 86%;
+    --input: 220 14% 86%;
+    --ring: 345 87% 52%;
 
     --radius: 0.75rem;
   }
@@ -105,17 +140,33 @@
   height: 6px;
 }
 
-::-webkit-scrollbar-track {
+.dark ::-webkit-scrollbar-track,
+:root ::-webkit-scrollbar-track {
   background: hsl(222 40% 10%);
 }
 
-::-webkit-scrollbar-thumb {
+.light ::-webkit-scrollbar-track {
+  background: hsl(220 14% 93%);
+}
+
+.dark ::-webkit-scrollbar-thumb,
+:root ::-webkit-scrollbar-thumb {
   background: hsl(222 30% 25%);
+  border-radius: 3px;
+}
+
+.light ::-webkit-scrollbar-thumb {
+  background: hsl(220 10% 70%);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(345 87% 60% / 0.5);
+}
+
+/* Light mode shadow adjustments */
+.light .glass-card {
+  box-shadow: 0 1px 3px hsl(222 40% 12% / 0.08), 0 1px 2px hsl(222 40% 12% / 0.06);
 }
 
 /* Print styles */

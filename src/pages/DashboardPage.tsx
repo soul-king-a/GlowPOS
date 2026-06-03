@@ -2,12 +2,22 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { saleStore, productStore, customerStore } from "@/lib/storage";
 import { formatCurrency, isExpired, isNearExpiry, formatDateTime, CATEGORY_LABELS, PAYMENT_LABELS } from "@/lib/utils";
-import { TrendingUp, Package, Users, AlertTriangle, ShoppingCart, DollarSign, Percent, Clock } from "lucide-react";
+import { TrendingUp, Package, Users, AlertTriangle, ShoppingCart, DollarSign, Percent, Clock, Sun, Moon, SunMoon } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { groupSalesByDate, computeSalesSummary } from "@/lib/reports";
+import { useThemeStore } from "@/stores/themeStore";
+
+type ThemeMode = "light" | "dark" | "auto";
+
+const THEME_OPTIONS: { mode: ThemeMode; label: string; Icon: React.ElementType }[] = [
+  { mode: "light", label: "Light", Icon: Sun },
+  { mode: "auto", label: "Auto", Icon: SunMoon },
+  { mode: "dark", label: "Dark", Icon: Moon },
+];
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState<"today" | "week" | "month">("today");
+  const { mode, resolvedTheme, setMode } = useThemeStore();
 
   const { sales, products, customers, summary, chartData } = useMemo(() => {
     const now = new Date();
@@ -71,21 +81,42 @@ export default function DashboardPage() {
   return (
     <div className="p-4 lg:p-6 space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
           <p className="text-muted-foreground text-sm mt-0.5">Overview of your store performance</p>
         </div>
-        <div className="flex items-center gap-1 bg-secondary rounded-lg p-1">
-          {(["today", "week", "month"] as const).map(p => (
-            <button
-              key={p}
-              onClick={() => setPeriod(p)}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium capitalize transition-all ${period === p ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {p === "today" ? "Today" : p === "week" ? "7 Days" : "30 Days"}
-            </button>
-          ))}
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Theme toggle */}
+          <div className="flex items-center gap-0.5 bg-secondary rounded-lg p-1" title="Toggle theme">
+            {THEME_OPTIONS.map(({ mode: m, label, Icon }) => (
+              <button
+                key={m}
+                onClick={() => setMode(m)}
+                title={label}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                  mode === m
+                    ? "bg-card text-foreground shadow-sm border border-border"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+          {/* Period filter */}
+          <div className="flex items-center gap-1 bg-secondary rounded-lg p-1">
+            {(["today", "week", "month"] as const).map(p => (
+              <button
+                key={p}
+                onClick={() => setPeriod(p)}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium capitalize transition-all ${period === p ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {p === "today" ? "Today" : p === "week" ? "7 Days" : "30 Days"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -113,12 +144,25 @@ export default function DashboardPage() {
           {chartData.length > 1 ? (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={chartData} barSize={20}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(222 30% 18%)" />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: "hsl(215 20% 55%)" }} tickFormatter={d => d.slice(5)} />
-                <YAxis tick={{ fontSize: 11, fill: "hsl(215 20% 55%)" }} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={resolvedTheme === "dark" ? "hsl(222 30% 18%)" : "hsl(220 14% 88%)"}
+                />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fontSize: 11, fill: resolvedTheme === "dark" ? "hsl(215 20% 55%)" : "hsl(220 10% 46%)" }}
+                  tickFormatter={d => d.slice(5)}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: resolvedTheme === "dark" ? "hsl(215 20% 55%)" : "hsl(220 10% 46%)" }}
+                />
                 <Tooltip
-                  contentStyle={{ background: "hsl(222 40% 10%)", border: "1px solid hsl(222 30% 18%)", borderRadius: 8 }}
-                  labelStyle={{ color: "hsl(210 40% 96%)", fontSize: 12 }}
+                  contentStyle={{
+                    background: resolvedTheme === "dark" ? "hsl(222 40% 10%)" : "hsl(0 0% 100%)",
+                    border: `1px solid ${resolvedTheme === "dark" ? "hsl(222 30% 18%)" : "hsl(220 14% 86%)"}`,
+                    borderRadius: 8,
+                  }}
+                  labelStyle={{ color: resolvedTheme === "dark" ? "hsl(210 40% 96%)" : "hsl(222 40% 12%)", fontSize: 12 }}
                   formatter={(value: number, name: string) => [
                     formatCurrency(value),
                     name === "revenue" ? "Revenue" : "Profit"
